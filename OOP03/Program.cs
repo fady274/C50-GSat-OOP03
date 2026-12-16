@@ -1,4 +1,6 @@
-﻿namespace OOP03
+﻿using Delivery_Management_System;
+
+namespace OOP03
 {
     internal class Program
     {
@@ -46,6 +48,102 @@
                 No. Applying sealed to an overridden method explicitly stops the inheritance chain for that method,
                 locking its implementation so derived classes cannot modify it
              */
+
+            #endregion
+
+            #region Part 02
+
+            Console.WriteLine("==========================================");
+            Console.WriteLine("Delivery Center Setup");
+            Console.WriteLine("==========================================");
+
+            // a
+            Console.WriteLine("Enter Driver Details:");
+            int driverId = InputHandler.GetInt("Driver ID");
+            string driverName = InputHandler.GetString("Driver Full Name");
+            string driverPhone = InputHandler.GetString("Driver Phone Number");
+            Driver driver = new Driver(driverId, driverName, driverPhone);
+
+            // b
+            string centerName = InputHandler.GetString("Delivery Center Name");
+            DeliveryCenter center = new DeliveryCenter(centerName);
+
+            // c
+            center.Driver = driver;
+            Console.WriteLine($"Driver : {center.Driver.FullName}");
+            Console.WriteLine("------------------------------------------");
+
+            // d, e, f
+            Console.WriteLine("Enter Standard Shipment Details:");
+            StandardShipment standard = InputHandler.GetStanderedShipmentFromUser();
+
+            Console.WriteLine("Enter Express Shipment Details:");
+            ExpressShipment express = InputHandler.GetExpressShipment();
+
+            Console.WriteLine("Enter International Shipment Details:");
+            InternationalShipment international = InputHandler.GetInternationalShipment();
+
+            // g
+            center.AddShipment(standard);
+            center.AddShipment(express);
+            center.AddShipment(international);
+
+            // h
+            Console.WriteLine("==========================================");
+            Console.WriteLine($"Delivery Center : {center.CenterName}");
+            Console.WriteLine($"Driver : {center.Driver.FullName}");
+            Console.WriteLine("==========================================");
+            center.PrintAllShipments();
+
+            // i
+            Console.WriteLine("Printing Using DeliveryHelper");
+            DeliveryHelper.PrintShipmentDetails(standard);
+            Console.WriteLine("------------------------------------------");
+            DeliveryHelper.PrintShipmentDetails(express);
+            Console.WriteLine("------------------------------------------");
+            DeliveryHelper.PrintShipmentDetails(international);
+            Console.WriteLine("==========================================");
+
+            // j
+            Console.WriteLine("Updating Weight");
+            Console.WriteLine($"Original Weight : {standard.Weight} KG");
+
+            decimal newWeight = InputHandler.GetDecimal("New Weight");
+            standard.UpdateWeight(newWeight);
+            Console.WriteLine($"Updated Weight : {standard.Weight} KG");
+
+            decimal extraPackingWeight = InputHandler.GetDecimal("Extra Packing Weight");
+            standard.UpdateWeight(newWeight, extraPackingWeight);
+            Console.WriteLine($"Updated Weight After Packing : {standard.Weight} KG");
+            Console.WriteLine("==========================================");
+
+            // k
+            Console.WriteLine("Printing Using Shipment[]");
+            Shipment[] mixedShipments = { standard, express, international };
+            foreach (Shipment s in mixedShipments)
+            {
+                s.PrintShipment();
+                Console.WriteLine("------------------------------------------");
+            }
+            Console.WriteLine("==========================================");
+
+            // l
+            Console.WriteLine("Enter Completed Shipment Details:");
+            StandardShipment tempCompleted = InputHandler.GetStanderedShipmentFromUser();
+            CompletedShipment completed = new CompletedShipment(
+                tempCompleted.TrackingCode, tempCompleted.Description,
+                tempCompleted.Weight, tempCompleted.DeliveryFee, tempCompleted.Destination);
+            completed.PrintShipment();
+
+            Console.WriteLine("------------------------------------------");
+
+            Console.WriteLine("Enter Priority International Shipment Details:");
+            InternationalShipment tempPriority = InputHandler.GetInternationalShipment();
+            PriorityInternationalShipment priority = new PriorityInternationalShipment(
+                tempPriority.TrackingCode, tempPriority.Description,
+                tempPriority.Weight, tempPriority.DeliveryFee, tempPriority.Destination,
+                tempPriority.DestinationCountry, tempPriority.CustomsFee);
+            priority.GenerateCustomsReport();
 
             #endregion
         }
